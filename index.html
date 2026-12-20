@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' 'unsafe-inline' data:; img-src 'self' data: https:;"
+  />
+  <title>REALIGN — 500 Pages Portal</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f6f5f2;
+      --text: #161616;
+      --muted: #5c5c5c;
+      --border: #e5e3de;
+    }  * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Security Gate */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: #161616;
+      color: #ffffff;
+      display: flex; align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 999;
+    }
+
+    .gate-overlay.hidden {
+      display: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: #222222;
+      border: 1px solid #3a3a3a;
+      border-radius: 6px;
+      padding: 28px; }
+
+    .gate-card h1 {
+      font-size: 1.3rem;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .gate-card p {
+      font-size: 0.9rem;
+      color: #cccccc;
+      margin-bottom: 18px }
+
+    .gate-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .gate-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid #555555;
+      background: #161616;color: #ffffff;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 4px;
+      border: 1px solid #161616;
+      background: #161616;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: #161616;
+      border-color: #ffffff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .error-msg {
+      color: #ff8a80;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    /* Header & Controls */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px 24px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-input {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      min-width: 220px;
+      font-size: 0.9rem;
+      background: #ffffff;
+    }
+
+    .status-bar {
+      padding: 14px 24px 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      padding: 16px 24px 28px;
+    }
+
+    .page-tile {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .page-tile:hover {
+      background: var(--surface);
+    }
+
+    .page-num {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .page-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin: 4px 0;
+    }
+
+    .page-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 500;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Security Code Gate -->
+  <div id="securityGate" class="gate-overlay" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <h1 id="gateTitle">REALIGN ACCESS</h1>
+      <p>Enter the security code to open all 500 pages.</p>
+      <form id="codeForm" class="gate-form">
+        <input
+          id="securityInput"
+          class="gate-input"
+          type="password"
+          placeholder="Security code"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-light">Unlock</button>
+      </form>
+      <div id="gateError" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <header>
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">REALIGN • 500 PAGES</div>
+        <div class="controls">
+          <input
+            id="searchPages"
+            class="search-input"
+            type="search"
+            placeholder="Search page 001–500..."
+            aria-label="Search pages"
+          />
+          <button id="lockBtn" class="btn btn-outline" type="button">Lock</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBar" class="status-bar"></div>
+    <div id="pagesGrid" class="pages-grid"></div>
+  </main>
+
+  <!-- Page Modal -->
+  <div id="pageModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div id="modalNum" class="page-num"></div>
+          <h2 id="modalTitle" class="page-title"></h2>
+        </div>
+        <button id="closeModal" class="btn btn-outline" type="button">Close</button>
+      </div>
+      <p id="modalBody" class="page-meta"></p>
+      <div class="modal-footer">
+        <button id="prevPage" class="btn btn-outline" type="button">Previous Page</button>
+        <button id="nextPage" class="btn" type="button">Next Page</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SECURITY_CODE = "REALIGN2026";
+    const TOTAL_PAGES = 500;
+
+    const pages = Array.from({ length: TOTAL_PAGES }, (_, idx) => {
+      const n = idx + 1;
+      const padded = String(n).padStart(3, "0");
+      const batch = Math.ceil(n / 100);
+      return {
+        id: n,
+        code: `Page ${padded}`,
+        title: `REALIGN Page ${padded}`,
+        summary: `Batch ${batch} of 5 — Content block ${padded} of ${TOTAL_PAGES}.`
+      };
+    });
+
+    const gateEl = document.getElementById("securityGate");
+    const codeForm = document.getElementById("codeForm");
+    const securityInput = document.getElementById("securityInput");
+    const gateError = document.getElementById("gateError");
+    const lockBtn = document.getElementById("lockBtn");
+    const searchInput = document.getElementById("searchPages");
+    const statusBar = document.getElementById("statusBar");
+    const gridEl = document.getElementById("pagesGrid");
+
+    const modalEl = document.getElementById("pageModal");
+    const modalNum = document.getElementById("modalNum");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const closeModal = document.getElementById("closeModal");
+    const prevPageBtn = document.getElementById("prevPage");
+    const nextPageBtn = document.getElementById("nextPage");
+
+    let activePageId = 1;
+
+    function syncGate() {
+      const unlocked = sessionStorage.getItem("realign_500_unlocked") === "true";
+      gateEl.classList.toggle("hidden", unlocked);
+    }
+
+    codeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (securityInput.value.trim() === SECURITY_CODE) {
+        sessionStorage.setItem("realign_500_unlocked", "true");
+        gateError.textContent = "";
+        securityInput.value = "";
+        syncGate();
+      } else {
+        gateError.textContent = "Invalid security code.";
+      }
+    });
+
+    lockBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("realign_500_unlocked");
+      syncGate();
+    });
+
+    function renderPages(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      const filtered = pages.filter(
+        (p) =>
+          p.code.toLowerCase().includes(q) ||
+          p.title.toLowerCase().includes(q) ||
+          p.summary.toLowerCase().includes(q)
+      );
+
+      statusBar.textContent = `Showing ${filtered.length} of ${TOTAL_PAGES} pages`;
+
+      gridEl.innerHTML = filtered
+        .map(
+          (p) => `
+          <button class="page-tile" type="button" data-id="${p.id}">
+            <div class="page-num">${p.code}</div>
+            <div class="page-title">${p.title}</div>
+            <div class="page-meta">${p.summary}</div>
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    function openPage(id) {
+      const page = pages.find((item) => item.id === id) || pages[0];
+      activePageId = page.id;
+      modalNum.textContent = page.code;
+      modalTitle.textContent = page.title;
+      modalBody.textContent = page.summary;
+      prevPageBtn.disabled = activePageId <= 1;
+      nextPageBtn.disabled = activePageId >= TOTAL_PAGES;
+      modalEl.classList.add("open");
+    }
+
+    gridEl.addEventListener("click", (e) => {
+      const tile = e.target.closest(".page-tile");
+      if (tile) openPage(Number(tile.dataset.id));
+    });
+
+    closeModal.addEventListener("click", () => modalEl.classList.remove("open"));
+    prevPageBtn.addEventListener("click", () => openPage(activePageId - 1));
+    nextPageBtn.addEventListener("click", () => openPage(activePageId + 1));
+    searchInput.addEventListener("input", (e) => renderPages(e.target.value));
+
+    syncGate();
+    renderPages();
+  </script>
+</body>
+</html>
+
